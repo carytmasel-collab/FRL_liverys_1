@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FRL_liverys - Premium Mod & Livery Hub{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ===== DYNAMIC BACKGROUND WITH OVERLAY ===== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* ULTRA-LIGHT OVERLAY - RACING TRACK FULLY VISIBLE */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.08) 0%,
+                rgba(0, 0, 0, 0.15) 20%,
+                rgba(0, 0, 0, 0.25) 40%,
+                rgba(0, 0, 0, 0.40) 60%,
+                rgba(0, 0, 0, 0.55) 100%
+            );
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Ensure all content appears above the overlay */
+        header,
+        .ad-banner-top,
+        .flash-messages,
+        .modal,
+        footer,
+        .content-wrapper {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== END DYNAMIC BACKGROUND ===== */
+
+        header {
+            background: linear-gradient(90deg, rgba(26, 10, 46, 0.98) 0%, rgba(10, 20, 50, 0.98) 100%);
+            border-bottom: 3px solid #00e5ff;
+            padding: 1.2rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 40px rgba(0, 229, 255, 0.25);
+            backdrop-filter: blur(15px);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 2.4rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff0080, #00e5ff, #00ff88, #ff0080);
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-family: 'Arial Black', sans-serif;
+            filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.6)) drop-shadow(0 0 6px rgba(255, 0, 128, 0.4));
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .logo:hover {
+            transform: scale(1.15) skewY(-3deg);
+            filter: drop-shadow(0 0 25px rgba(0, 229, 255, 1)) drop-shadow(0 0 15px rgba(255, 0, 128, 0.9));
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover {
+            color: #00e5ff;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff0080, #00e5ff, #00ff88);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .youtube-btn {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+            animation: pulse-glow 2s infinite;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 45px rgba(255, 0, 0, 0.9);
+                transform: scale(1.08);
+            }
+        }
+
+        .youtube-btn:hover {
+            background: linear-gradient(135deg, #ff3333, #dd0000);
+            transform: scale(1.18);
+            box-shadow: 0 0 50px rgba(255, 0, 0, 1);
+        }
+
+        .auth-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00e5ff, #00ccff);
+            color: #0a0a0a;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #00ccff, #0099ff);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 229, 255, 0.7);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #00e5ff;
+            border: 2px solid #00e5ff;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #00e5ff, #00ff88);
+            color: #0a0a0a;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.8);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4444, #ff0000);
+            color: white;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+        }
+
+        .ad-banner-top {
+            background: rgba(26, 26, 26, 0.7);
+            border: 2px dashed #00e5ff;
+            padding: 1.2rem;
+            text-align: center;
+            color: #888;
+            margin: 2rem 0;
+            border-radius: 8px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);
+        }
+
+        .flash-messages {
+            max-width: 1400px;
+            margin: 1rem auto;
+            padding: 0 2rem;
+        }
+
+        .alert {
+            padding: 1.25rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #00cc66, #00aa44);
+            color: white;
+            border-left: 4px solid #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #ff4444, #dd0000);
+            color: white;
+            border-left: 4px solid #ff0080;
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.3);
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, #0099cc, #0077aa);
+            color: white;
+            border-left: 4px solid #00e5ff;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            animation: fadeIn 0.3s ease;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(26, 10, 46, 0.98), rgba(10, 20, 50, 0.98));
+            padding: 2.5rem;
+            border-radius: 12px;
+            border: 2px solid #00e5ff;
+            max-width: 500px;
+            width: 90%;
+            animation: scaleIn 0.3s ease;
+            box-shadow: 0 0 50px rgba(0, 229, 255, 0.5);
+            margin: auto;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid;
+            border-image: linear-gradient(90deg, #ff0080, #00e5ff, #00ff88) 1;
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            background: linear-gradient(90deg, #00e5ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.75rem;
+        }
+
+        .close {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00e5ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            transform: rotate(90deg);
+            color: #ff4444;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.7rem;
+            background: linear-gradient(90deg, #00e5ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.9rem;
+            background-color: rgba(10, 10, 10, 0.7);
+            color: #ffffff;
+            border: 2px solid #00e5ff;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, rgba(26, 10, 46, 0.98), rgba(10, 20, 50, 0.98));
+            color: #00e5ff;
+            padding: 1.2rem 1.8rem;
+            border-radius: 8px;
+            border-left: 4px solid #00e5ff;
+            box-shadow: 0 6px 30px rgba(0, 229, 255, 0.6);
+            animation: slideInRight 0.3s ease;
+            z-index: 3000;
+            font-weight: 600;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.hide {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        footer {
+            background: linear-gradient(90deg, rgba(26, 10, 46, 0.98), rgba(10, 20, 50, 0.98));
+            border-top: 2px solid #00e5ff;
+            padding: 2.5rem;
+            text-align: center;
+            margin-top: 4rem;
+            color: #888;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 -4px 20px rgba(0, 229, 255, 0.1);
+        }
+
+        .content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ===== LIVERY CARD GLOW & SHADOW EFFECTS ===== */
+        .livery-card {
+            background-color: rgba(26, 26, 26, 0.9);
+            border: 2px solid #333;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: fadeInScale 0.5s ease;
+            
+            /* MODERN GLOW EFFECT */
+            box-shadow: 
+                0 0 20px rgba(0, 229, 255, 0.2),
+                0 8px 25px rgba(0, 0, 0, 0.4),
+                inset 0 0 30px rgba(0, 229, 255, 0.05);
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .livery-card:hover {
+            border-color: #00e5ff;
+            transform: translateY(-12px);
+            
+            /* ENHANCED GLOW ON HOVER */
+            box-shadow: 
+                0 0 40px rgba(0, 229, 255, 0.5),
+                0 15px 40px rgba(0, 229, 255, 0.3),
+                0 8px 20px rgba(255, 0, 128, 0.2),
+                inset 0 0 30px rgba(0, 229, 255, 0.1);
+        }
+
+        .livery-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 4rem;
+            overflow: hidden;
+        }
+
+        .livery-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .livery-card:hover .livery-image img {
+            transform: scale(1.1);
+        }
+
+        .livery-content {
+            padding: 1.5rem;
+        }
+
+        .livery-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+            line-height: 1.4;
+        }
+
+        .livery-model {
+            color: #00e5ff;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .livery-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            color: #00e5ff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .star {
+            font-size: 1.2rem;
+            color: #ffc107;
+        }
+
+        .star.empty {
+            color: #444;
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                gap: 0.5rem;
+            }
+
+            nav {
+                gap: 1rem;
+                font-size: 0.85rem;
+            }
+
+            .logo {
+                font-size: 1.6rem;
+                letter-spacing: 2px;
+            }
+
+            .youtube-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.75rem;
+            }
+
+            .content-wrapper {
+                padding: 1rem;
+            }
+
+            nav a {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- ===== JAVASCRIPT FOR DYNAMIC BACKGROUND ===== -->
+    <script>
+        const backgroundImages = [
+            'static/images/race-track-1.jpg',
+            'static/images/race-track-2.jpg'
+        ];
+
+        function setRandomBackground() {
+            try {
+                const randomIndex = Math.floor(Math.random() * backgroundImages.length);
+                const selectedImage = backgroundImages[randomIndex];
+                console.log('Setting background to:', selectedImage);
+                document.body.style.backgroundImage = `url('${selectedImage}')`;
+                console.log('Background image applied successfully');
+            } catch (error) {
+                console.error('Error setting background:', error);
+            }
+        }
+
+        setRandomBackground();
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setRandomBackground);
+        }
+
+        window.addEventListener('load', setRandomBackground);
+    </script>
+    <!-- ===== END JAVASCRIPT FOR DYNAMIC BACKGROUND ===== -->
+
+    <header>
+        <div class="header-container">
+            <div class="logo" onclick="location.href='/'">🚀⚡ FRL_LIVERYS ⚡🚀</div>
+            <nav>
+                <a href="/">Home</a>
+                {% if current_user.is_authenticated %}
+                    <a href="/upload">Upload Livery</a>
+                    <span style="color: #00e5ff; font-weight: 700;">• {{ current_user.username }}</span>
+                    <a href="/logout" class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Logout</a>
+                {% else %}
+                    <button class="btn btn-primary" onclick="openLoginModal()">Login</button>
+                    <button class="btn btn-secondary" onclick="openRegisterModal()">Register</button>
+                {% endif %}
+                <a href="https://youtube.com/@adam_tv_077?si=-6onlvkTVQQE5bgQ" target="_blank" class="youtube-btn">🎬 ADAM_TV_077</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="ad-banner-top">
+        ADVERTISEMENT (728x90 Leaderboard)
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div id="loginModal" class="modal" onclick="closeLoginModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Login</h2>
+                <span class="close" onclick="closeLoginModal()">&times;</span>
+            </div>
+            <form method="POST" action="/login">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember" style="margin: 0;">Remember me</label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal" onclick="closeRegisterModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Create Account</h2>
+                <span class="close" onclick="closeRegisterModal()">&times;</span>
+            </div>
+            <form method="POST" action="/register">
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <input type="text" id="register-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm">Confirm Password</label>
+                    <input type="password" id="register-confirm" name="confirm_password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <footer>
+        <p>&copy; 2024 FRL_LIVERYS - Premium Mod & Livery Hub. All rights reserved. | Powered by Elite Development</p>
+    </footer>
+
+    <script>
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.add('show');
+        }
+
+        function closeLoginModal(event) {
+            if (event && event.target.id !== 'loginModal') return;
+            document.getElementById('loginModal').classList.remove('show');
+        }
+
+        function openRegisterModal() {
+            document.getElementById('registerModal').classList.add('show');
+        }
+
+        function closeRegisterModal(event) {
+            if (event && event.target.id !== 'registerModal') return;
+            document.getElementById('registerModal').classList.remove('show');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            toast.style.borderLeftColor = type === 'success' ? '#00e5ff' : '#ff4444';
+            toast.style.color = type === 'success' ? '#00e5ff' : '#ff4444';
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeLoginModal();
+                closeRegisterModal();
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

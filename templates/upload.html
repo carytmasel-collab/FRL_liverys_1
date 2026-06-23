@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Livery - FR Legends{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .upload-form {
+        background-color: #1a1a1a;
+        border: 2px solid #00e5ff;
+        border-radius: 12px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 40px rgba(0, 229, 255, 0.1);
+    }
+
+    .upload-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid #00e5ff;
+    }
+
+    .upload-header h1 {
+        color: #00e5ff;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .upload-header p {
+        color: #888;
+        font-size: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.75rem;
+    }
+
+    label {
+        display: block;
+        color: #00e5ff;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    input[type="text"],
+    input[type="file"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background-color: #0f0f0f;
+        color: #ffffff;
+        border: 2px solid #333;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-family: inherit;
+        transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="file"]:focus,
+    textarea:focus,
+    select:focus {
+        border-color: #00e5ff;
+        box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+        outline: none;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: block;
+    }
+
+    .file-input-label {
+        display: block;
+        padding: 2rem;
+        background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+        border: 3px dashed #00e5ff;
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .file-input-label:hover {
+        background: linear-gradient(135deg, #333333, #222222);
+        border-color: #00ccff;
+        transform: scale(1.02);
+    }
+
+    .file-input-label.dragover {
+        background: linear-gradient(135deg, #00e5ff, #0099cc);
+        transform: scale(1.05);
+    }
+
+    .file-input-label.dragover p {
+        color: #0f0f0f;
+    }
+
+    .file-input-label.dragover .icon {
+        transform: scale(1.3);
+        color: #0f0f0f;
+    }
+
+    input[type="file"] {
+        display: none;
+    }
+
+    .file-icon {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .file-input-label p {
+        color: #00e5ff;
+        font-weight: 600;
+        margin: 0.5rem 0;
+    }
+
+    .file-input-label small {
+        color: #888;
+        display: block;
+        margin-top: 0.5rem;
+    }
+
+    .file-preview {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #0f0f0f;
+        border: 1px solid #333;
+        border-radius: 6px;
+        display: none;
+    }
+
+    .file-preview.show {
+        display: block;
+    }
+
+    .file-preview p {
+        color: #00e5ff;
+        margin: 0;
+    }
+
+    .help-text {
+        color: #888;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #333;
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 1rem;
+        background-color: #00e5ff;
+        color: #0f0f0f;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-submit:hover {
+        background-color: #00ccff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 229, 255, 0.4);
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 1rem;
+        background-color: transparent;
+        color: #00e5ff;
+        border: 2px solid #00e5ff;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-cancel:hover {
+        background-color: #00e5ff;
+        color: #0f0f0f;
+        transform: translateY(-3px);
+    }
+
+    .required {
+        color: #ff4444;
+    }
+
+    .info-box {
+        background-color: #0f0f0f;
+        border-left: 4px solid #00e5ff;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 2rem;
+        color: #ccc;
+    }
+
+    .info-box strong {
+        color: #00e5ff;
+    }
+
+    @media (max-width: 768px) {
+        .upload-container {
+            padding: 1rem;
+        }
+
+        .upload-form {
+            padding: 1.5rem;
+        }
+
+        .upload-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .file-input-label {
+            padding: 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <form method="POST" action="/upload" enctype="multipart/form-data" class="upload-form">
+        <div class="upload-header">
+            <h1>🎨 Upload Your Livery</h1>
+            <p>Share your custom mod and livery with the FR Legends community</p>
+        </div>
+
+        <div class="info-box">
+            <strong>📝 Tips:</strong> Make sure your livery includes detailed codes and a clear preview image for best results. PNG format recommended.
+        </div>
+
+        <div class="form-group">
+            <label for="title">Livery Title <span class="required">*</span></label>
+            <input 
+                type="text" 
+                id="title" 
+                name="title" 
+                required
+                placeholder="e.g., 'Classic Ferrari Red Design'"
+                maxlength="200"
+            >
+            <div class="help-text">A catchy title helps others find your livery</div>
+        </div>
+
+        <div class="form-group">
+            <label for="car_model">Car Model <span class="required">*</span></label>
+            <select id="car_model" name="car_model" required>
+                <option value="">-- Select a Car Model --</option>
+                {% for model in car_models %}
+                    <option value="{{ model }}">{{ model }}</option>
+                {% endfor %}
+            </select>
+            <div class="help-text">Which car does this livery apply to?</div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea 
+                id="description" 
+                name="description"
+                placeholder="Describe your livery design, inspiration, and any special details..."
+            ></textarea>
+            <div class="help-text">Optional: Provide context about your design</div>
+        </div>
+
+        <div class="form-group">
+            <label for="body_code">Body Code</label>
+            <textarea 
+                id="body_code" 
+                name="body_code"
+                placeholder="Paste your body code here..."
+                style="font-family: 'Courier New', monospace; font-size: 0.9rem;"
+            ></textarea>
+            <div class="help-text">Optional: Include the full body color/pattern code</div>
+        </div>
+
+        <div class="form-group">
+            <label for="window_code">Window Code</label>
+            <textarea 
+                id="window_code" 
+                name="window_code"
+                placeholder="Paste your window code here..."
+                style="font-family: 'Courier New', monospace; font-size: 0.9rem;"
+            ></textarea>
+            <div class="help-text">Optional: Include the window tint/color code</div>
+        </div>
+
+        <div class="form-group">
+            <label for="image">Preview Image (PNG) <span class="required">*</span></label>
+            <div class="file-input-wrapper" id="dragZone">
+                <label for="image" class="file-input-label" id="fileLabel">
+                    <div class="file-icon">🖼️</div>
+                    <p>Drag and drop your PNG image here</p>
+                    <p>or</p>
+                    <p>Click to browse</p>
+                    <small>PNG format only, max 50MB</small>
+                </label>
+                <input 
+                    type="file" 
+                    id="image" 
+                    name="image" 
+                    accept=".png"
+                >
+            </div>
+            <div class="file-preview" id="preview">
+                <p id="previewText"></p>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit">⬆️ Upload Livery</button>
+            <button type="button" class="btn-cancel" onclick="location.href='/'">Cancel</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const fileInput = document.getElementById('image');
+    const dragZone = document.getElementById('dragZone');
+    const fileLabel = document.getElementById('fileLabel');
+    const preview = document.getElementById('preview');
+    const previewText = document.getElementById('previewText');
+
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file && file.type === 'image/png') {
+            previewText.textContent = `✅ Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+            preview.classList.add('show');
+        } else if (file) {
+            previewText.textContent = '❌ Error: Only PNG files are allowed';
+            preview.classList.add('show');
+            fileInput.value = '';
+        }
+    });
+
+    dragZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileLabel.classList.add('dragover');
+    });
+
+    dragZone.addEventListener('dragleave', () => {
+        fileLabel.classList.remove('dragover');
+    });
+
+    dragZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileLabel.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            fileInput.dispatchEvent(new Event('change'));
+        }
+    });
+
+    document.querySelector('form').addEventListener('submit', (e) => {
+        const title = document.getElementById('title').value.trim();
+        const carModel = document.getElementById('car_model').value;
+        const imageFile = fileInput.files[0];
+
+        if (!title) {
+            e.preventDefault();
+            showToast('❌ Title is required', 'error');
+            return;
+        }
+
+        if (!carModel) {
+            e.preventDefault();
+            showToast('❌ Car Model is required', 'error');
+            return;
+        }
+
+        if (!imageFile) {
+            e.preventDefault();
+            showToast('❌ Image file is required', 'error');
+            return;
+        }
+
+        if (imageFile.type !== 'image/png') {
+            e.preventDefault();
+            showToast('❌ Only PNG files are allowed', 'error');
+            return;
+        }
+    });
+</script>
+{% endblock %}

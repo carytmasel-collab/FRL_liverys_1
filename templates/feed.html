@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}FR Legends - Livery Feed{% endblock %}
+
+{% block extra_css %}
+<style>
+    .feed-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .feed-tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #333;
+        padding-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .feed-tab {
+        padding: 0.75rem 1.5rem;
+        background: transparent;
+        color: #888;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .feed-tab.active {
+        color: #00e5ff;
+    }
+
+    .feed-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1rem;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: #00e5ff;
+    }
+
+    .feed-tab:hover {
+        color: #00e5ff;
+    }
+
+    .search-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 250px;
+        padding: 0.75rem 1rem;
+        background-color: #1a1a1a;
+        color: #ffffff;
+        border: 2px solid #333;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        border-color: #00e5ff;
+        box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+        outline: none;
+    }
+
+    .search-btn {
+        padding: 0.75rem 2rem;
+        background-color: #00e5ff;
+        color: #0f0f0f;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .search-btn:hover {
+        background-color: #00ccff;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(0, 229, 255, 0.4);
+    }
+
+    .livery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .livery-card {
+        background-color: #1a1a1a;
+        border: 2px solid #333;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        animation: fadeInScale 0.5s ease;
+    }
+
+    @keyframes fadeInScale {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .livery-card:hover {
+        border-color: #00e5ff;
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(0, 229, 255, 0.2);
+    }
+
+    .livery-image {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+        font-size: 4rem;
+        overflow: hidden;
+    }
+
+    .livery-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .livery-card:hover .livery-image img {
+        transform: scale(1.1);
+    }
+
+    .livery-content {
+        padding: 1.5rem;
+    }
+
+    .livery-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #ffffff;
+        line-height: 1.4;
+    }
+
+    .livery-model {
+        color: #00e5ff;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+
+    .livery-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #333;
+    }
+
+    .stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .stat-label {
+        color: #888;
+        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+        color: #00e5ff;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .star {
+        font-size: 1.2rem;
+        color: #ffc107;
+    }
+
+    .star.empty {
+        color: #444;
+    }
+
+    .ad-card {
+        background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+        border: 2px dashed #00e5ff;
+        border-radius: 12px;
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #888;
+        text-align: center;
+        animation: fadeInScale 0.5s ease;
+    }
+
+    .ad-card p {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .pagination-btn {
+        padding: 0.75rem 1.5rem;
+        background-color: #1a1a1a;
+        color: #00e5ff;
+        border: 2px solid #00e5ff;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+        background-color: #00e5ff;
+        color: #0f0f0f;
+        transform: translateY(-2px);
+    }
+
+    .pagination-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .pagination-info {
+        display: flex;
+        align-items: center;
+        color: #888;
+        padding: 0.75rem 1rem;
+        background-color: #1a1a1a;
+        border-radius: 8px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #888;
+    }
+
+    .empty-state h3 {
+        color: #00e5ff;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .livery-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .search-bar {
+            flex-direction: column;
+        }
+
+        .search-input {
+            min-width: auto;
+        }
+
+        .feed-tabs {
+            gap: 0.5rem;
+        }
+
+        .feed-tab {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .livery-image {
+            height: 150px;
+        }
+
+        .livery-title {
+            font-size: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="feed-container">
+    <div class="feed-tabs">
+        <button class="feed-tab active">🏆 Best of All Time</button>
+        <button class="feed-tab">🆕 Most Recent</button>
+        <button class="feed-tab">👀 Most Viewed</button>
+        <button class="feed-tab">⭐ Top Rated</button>
+    </div>
+
+    <div class="search-bar">
+        <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Search liveries, car models, or creators..." 
+            id="searchInput"
+            value="{{ search_query or '' }}"
+        >
+        <button class="search-btn" onclick="performSearch()">Search</button>
+    </div>
+
+    {% if liveries %}
+        <div class="livery-grid">
+            {% for livery in liveries %}
+                {% if loop.index % 7 == 0 %}
+                    <div class="ad-card">
+                        <p>ADVERTISEMENT (Native Feed Ad)</p>
+                    </div>
+                {% endif %}
+
+                <div class="livery-card" onclick="location.href='/livery/{{ livery.id }}'">
+                    <div class="livery-image">
+                        {% if livery.image_file %}
+                            <img src="/uploads/{{ livery.image_file }}" alt="{{ livery.title }}">
+                        {% else %}
+                            🏎️
+                        {% endif %}
+                    </div>
+                    <div class="livery-content">
+                        <div class="livery-title">{{ livery.title[:30] }}{% if livery.title|length > 30 %}...{% endif %}</div>
+                        <div class="livery-model">{{ livery.car_model }}</div>
+
+                        <div class="rating-stars">
+                            {% set avg_rating = livery.get_average_rating() %}
+                            {% for i in range(1, 6) %}
+                                <span class="star {% if i <= avg_rating %}filled{% else %}empty{% endif %}">★</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="livery-stats">
+                            <div class="stat">
+                                <div class="stat-label">Views</div>
+                                <div class="stat-value">{{ livery.views }}</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-label">Ratings</div>
+                                <div class="stat-value">{{ livery.rating_count }}</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-label">Score</div>
+                                <div class="stat-value">{{ "%.1f"|format(avg_rating) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if total_pages > 1 %}
+            <div class="pagination">
+                {% if page > 1 %}
+                    <a href="/?page=1{% if search_query %}&q={{ search_query }}{% endif %}" class="pagination-btn">← First</a>
+                    <a href="/?page={{ page - 1 }}{% if search_query %}&q={{ search_query }}{% endif %}" class="pagination-btn">← Previous</a>
+                {% else %}
+                    <button class="pagination-btn" disabled>← First</button>
+                    <button class="pagination-btn" disabled>← Previous</button>
+                {% endif %}
+
+                <div class="pagination-info">
+                    Page <strong>{{ page }}</strong> of <strong>{{ total_pages }}</strong>
+                </div>
+
+                {% if page < total_pages %}
+                    <a href="/?page={{ page + 1 }}{% if search_query %}&q={{ search_query }}{% endif %}" class="pagination-btn">Next →</a>
+                    <a href="/?page={{ total_pages }}{% if search_query %}&q={{ search_query }}{% endif %}" class="pagination-btn">Last →</a>
+                {% else %}
+                    <button class="pagination-btn" disabled>Next →</button>
+                    <button class="pagination-btn" disabled>Last →</button>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <h3>No Liveries Found</h3>
+            <p>{% if search_query %}No results for "{{ search_query }}"{% else %}Be the first to upload a livery!{% endif %}</p>
+            {% if not current_user.is_authenticated %}
+                <p style="margin-top: 1rem; color: #00e5ff;">
+                    <a href="#" onclick="openLoginModal()" style="color: #00e5ff; text-decoration: underline;">Login</a> 
+                    to upload your own livery
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function performSearch() {
+        const query = document.getElementById('searchInput').value.trim();
+        if (query) {
+            location.href = `/search?q=${encodeURIComponent(query)}`;
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            performSearch();
+        }
+    });
+
+    document.querySelectorAll('.feed-tab').forEach((tab, index) => {
+        tab.addEventListener('click', () => {
+            console.log('Tab ' + index + ' clicked - filtering would be implemented here');
+        });
+    });
+</script>
+{% endblock %}

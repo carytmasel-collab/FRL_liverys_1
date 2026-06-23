@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block title %}{{ livery.title }} - FR Legends{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .detail-main {
+        background-color: #1a1a1a;
+        border: 2px solid #333;
+        border-radius: 12px;
+        overflow: hidden;
+        padding: 2rem;
+    }
+
+    .livery-image-large {
+        width: 100%;
+        max-height: 600px;
+        background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .livery-image-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .livery-image-large:has(> :not(img)) {
+        font-size: 8rem;
+    }
+
+    .detail-header {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid #333;
+    }
+
+    .detail-title {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #ffffff;
+        margin-bottom: 1rem;
+    }
+
+    .detail-meta {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .meta-label {
+        color: #888;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+    }
+
+    .meta-value {
+        color: #00e5ff;
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+
+    .creator-info {
+        background-color: #0f0f0f;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #00e5ff;
+        margin-top: 1rem;
+    }
+
+    .creator-info p {
+        margin: 0.5rem 0;
+        color: #ccc;
+    }
+
+    .rating-section {
+        background-color: #0f0f0f;
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        border: 2px solid #333;
+    }
+
+    .rating-title {
+        color: #00e5ff;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    .star-rating {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .star-selector {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .star-btn {
+        background: none;
+        border: none;
+        font-size: 2.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #444;
+    }
+
+    .star-btn:hover,
+    .star-btn.active {
+        color: #ffc107;
+        transform: scale(1.2);
+    }
+
+    .rating-display {
+        text-align: center;
+        padding: 1rem;
+        background-color: #1a1a1a;
+        border-radius: 8px;
+    }
+
+    .rating-display .large {
+        font-size: 2.5rem;
+        color: #00e5ff;
+        font-weight: 700;
+    }
+
+    .rating-display .small {
+        color: #888;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+
+    .code-section {
+        background-color: #0f0f0f;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        border: 2px solid #333;
+    }
+
+    .code-block {
+        position: relative;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 6px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        overflow-x: auto;
+    }
+
+    .code-label {
+        color: #00e5ff;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+    }
+
+    .code-content {
+        font-family: 'Courier New', monospace;
+        color: #00ff00;
+        word-break: break-all;
+        line-height: 1.5;
+        font-size: 0.9rem;
+    }
+
+    .copy-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.5rem 1rem;
+        background-color: #00e5ff;
+        color: #0f0f0f;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .copy-btn:hover {
+        background-color: #00ccff;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 229, 255, 0.3);
+    }
+
+    .description-section {
+        background-color: #0f0f0f;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 2px solid #333;
+        line-height: 1.8;
+        color: #ccc;
+        margin-bottom: 2rem;
+    }
+
+    .description-section h3 {
+        color: #00e5ff;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .sidebar {
+        background-color: #1a1a1a;
+        border: 2px solid #333;
+        border-radius: 12px;
+        padding: 2rem;
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    .sidebar-title {
+        color: #00e5ff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #333;
+        padding-bottom: 1rem;
+    }
+
+    .stat-box {
+        background-color: #0f0f0f;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+        text-align: center;
+        border-left: 4px solid #00e5ff;
+    }
+
+    .stat-box-label {
+        color: #888;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-box-value {
+        color: #00e5ff;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .ad-sidebar {
+        background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+        border: 2px dashed #00e5ff;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        color: #888;
+        margin-top: 2rem;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #00e5ff;
+        text-decoration: none;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .back-button:hover {
+        transform: translateX(-5px);
+        color: #00ccff;
+    }
+
+    @media (max-width: 1024px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            position: static;
+            top: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .detail-container {
+            padding: 1rem;
+        }
+
+        .detail-title {
+            font-size: 1.75rem;
+        }
+
+        .detail-meta {
+            gap: 1rem;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+        }
+
+        .star-rating {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .code-block {
+            padding: 0.75rem;
+        }
+
+        .copy-btn {
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <a href="/" class="back-button">← Back to Feed</a>
+
+    <div class="detail-grid">
+        <div class="detail-main">
+            <div class="livery-image-large">
+                {% if livery.image_file %}
+                    <img src="/uploads/{{ livery.image_file }}" alt="{{ livery.title }}">
+                {% else %}
+                    🏎️
+                {% endif %}
+            </div>
+
+            <div class="detail-header">
+                <h1 class="detail-title">{{ livery.title }}</h1>
+                <div class="detail-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Car Model</span>
+                        <span class="meta-value">{{ livery.car_model }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Views</span>
+                        <span class="meta-value">{{ livery.views }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Average Rating</span>
+                        <span class="meta-value">{{ "%.1f"|format(livery.get_average_rating()) }}/5.0</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Total Ratings</span>
+                        <span class="meta-value">{{ livery.rating_count }}</span>
+                    </div>
+                </div>
+                <div class="creator-info">
+                    <p><strong>Created by:</strong> {{ livery.author.username }}</p>
+                    <p><strong>Uploaded:</strong> {{ livery.timestamp.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <div class="rating-section">
+                    <div class="rating-title">⭐ Rate This Livery</div>
+                    <div class="star-rating">
+                        <div class="star-selector">
+                            {% for i in range(1, 6) %}
+                                <button 
+                                    class="star-btn {% if user_rating == i %}active{% endif %}"
+                                    onclick="submitRating({{ livery.id }}, {{ i }})"
+                                    title="Rate {{ i }} stars"
+                                >★</button>
+                            {% endfor %}
+                        </div>
+                        <div class="rating-display">
+                            <div class="large" id="ratingDisplay">{{ livery.get_average_rating()|round(1) }}</div>
+                            <div class="small" id="ratingCount">{{ livery.rating_count }} rating{{ 's' if livery.rating_count != 1 else '' }}</div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="rating-section" style="text-align: center; color: #888;">
+                    <p>
+                        <a href="#" onclick="openLoginModal()" style="color: #00e5ff; text-decoration: underline;">Login</a>
+                        to rate this livery
+                    </p>
+                </div>
+            {% endif %}
+
+            {% if livery.description %}
+                <div class="description-section">
+                    <h3>Description</h3>
+                    <p>{{ livery.description }}</p>
+                </div>
+            {% endif %}
+
+            {% if livery.body_code or livery.window_code %}
+                <div class="code-section">
+                    <h3 style="color: #00e5ff; margin-bottom: 1.5rem; font-size: 1.2rem;">Livery Codes</h3>
+
+                    {% if livery.body_code %}
+                        <div class="code-block">
+                            <div class="code-label">📋 Body Code</div>
+                            <div class="code-content" id="bodyCode">{{ livery.body_code }}</div>
+                            <button class="copy-btn" onclick="copyToClipboard('bodyCode', 'Body Code')">📋 Copy</button>
+                        </div>
+                    {% endif %}
+
+                    {% if livery.window_code %}
+                        <div class="code-block">
+                            <div class="code-label">🪟 Window Code</div>
+                            <div class="code-content" id="windowCode">{{ livery.window_code }}</div>
+                            <button class="copy-btn" onclick="copyToClipboard('windowCode', 'Window Code')">📋 Copy</button>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="sidebar">
+            <div class="sidebar-title">📊 Statistics</div>
+
+            <div class="stat-box">
+                <div class="stat-box-label">Total Views</div>
+                <div class="stat-box-value">{{ livery.views }}</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-box-label">Total Ratings</div>
+                <div class="stat-box-value">{{ livery.rating_count }}</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-box-label">Average Score</div>
+                <div class="stat-box-value">{{ "%.1f"|format(livery.get_average_rating()) }}</div>
+            </div>
+
+            <div class="ad-sidebar">
+                <p>ADVERTISEMENT</p>
+                <p style="font-size: 0.8rem; margin-top: 0.5rem;">(Sidebar Ad Space)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard(elementId, label) {
+        const element = document.getElementById(elementId);
+        const text = element.textContent;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            showToast(`✅ ${label} copied to clipboard!`);
+        }).catch(() => {
+            showToast(`❌ Failed to copy ${label}`, 'error');
+        });
+    }
+
+    function submitRating(liveryId, stars) {
+        if (!{{ 'true' if current_user.is_authenticated else 'false' }}) {
+            openLoginModal();
+            return;
+        }
+
+        fetch(`/rate/${liveryId}/${stars}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('ratingDisplay').textContent = data.average_rating;
+                document.getElementById('ratingCount').textContent = `${data.rating_count} rating${data.rating_count !== 1 ? 's' : ''}`;
+                
+                document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+                    btn.classList.toggle('active', idx + 1 <= stars);
+                });
+                
+                showToast(`⭐ You rated this livery ${stars} stars!`);
+            }
+        })
+        .catch(error => {
+            showToast('Error submitting rating', 'error');
+            console.error('Error:', error);
+        });
+    }
+</script>
+{% endblock %}
